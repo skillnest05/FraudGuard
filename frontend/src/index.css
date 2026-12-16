@@ -337,31 +337,23 @@ body {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 24px;
-  height: calc(100dvh - 170px);
-  min-height: 500px;
-  max-height: 760px;
+  align-items: start;
 }
 
 .ops-stream-card {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
 }
 
 .ops-inspector-card {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .ops-inspector-empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
   min-height: 360px;
   color: var(--text-muted);
 }
@@ -420,13 +412,10 @@ body {
 .audit-table-card {
   display: flex;
   flex-direction: column;
-  height: 550px;
   min-height: 0;
 }
 
 .audit-inspector-card {
-  height: 550px;
-  overflow-y: auto;
   min-height: 0;
 }
 
@@ -635,17 +624,10 @@ body {
   .audit-split-grid,
   .diag-cm-feat-grid {
     grid-template-columns: 1fr;
-    height: auto;
-    max-height: none;
-    min-height: 0;
   }
 
   .ops-stream-card,
-  .audit-table-card {
-    height: auto;
-    max-height: 460px;
-  }
-
+  .audit-table-card,
   .ops-inspector-card,
   .audit-inspector-card {
     height: auto;

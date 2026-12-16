@@ -277,7 +277,7 @@ export default function BatchAuditPortal() {
                 </button>
               </div>
 
-              <div className="table-scroll" style={{ flex: 1, overflowY: 'auto' }}>
+              <div className="table-scroll">
                 <table style={{ width: '100%', minWidth: '580px', borderCollapse: 'collapse', fontSize: '0.82rem', textAlign: 'left' }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid #e2e8f0', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
@@ -295,8 +295,9 @@ export default function BatchAuditPortal() {
                         key={tx.tx_id}
                         onClick={() => {
                           setSelectedTx(tx);
-                          if (window.innerWidth <= 1024) {
-                            inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                          const rect = inspectorRef.current?.getBoundingClientRect();
+                          if (rect && (rect.top < 0 || rect.top > window.innerHeight * 0.75)) {
+                            inspectorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
                           }
                         }}
                         style={{

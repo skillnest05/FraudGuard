@@ -68,8 +68,9 @@ export default function App() {
 
   const handleSelectTransaction = (tx) => {
     setSelectedTx(tx);
-    if (window.innerWidth <= 1024) {
-      inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const rect = inspectorRef.current?.getBoundingClientRect();
+    if (rect && (rect.top < 0 || rect.top > window.innerHeight * 0.75)) {
+      inspectorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
@@ -108,7 +109,7 @@ export default function App() {
               setRiskFilter={setRiskFilter}
             />
 
-            <div ref={inspectorRef} style={{ minHeight: 0, height: '100%' }}>
+            <div ref={inspectorRef} style={{ minWidth: 0 }}>
               <TransactionInspector
                 selectedTx={selectedTx}
                 onActionCompleted={handleActionCompleted}

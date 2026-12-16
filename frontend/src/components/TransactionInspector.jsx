@@ -153,7 +153,7 @@ export default function TransactionInspector({ selectedTx, onActionCompleted }) 
       </div>
 
       {/* SHAP Explainability Waterfall Container */}
-      <div style={{ flex: 1, overflowY: 'auto', marginTop: '10px' }}>
+      <div style={{ marginTop: '10px' }}>
         <ShapWaterfallChart
           shapFactors={selectedTx.shap_factors}
           baseValue={selectedTx.base_value}

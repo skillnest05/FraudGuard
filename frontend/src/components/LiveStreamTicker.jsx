@@ -67,7 +67,7 @@ export default function LiveStreamTicker({
       </div>
 
       {/* Transaction List Feed */}
-      <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px', paddingRight: '4px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {transactions.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
             Waiting for live credit card transactions...

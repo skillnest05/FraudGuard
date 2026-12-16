@@ -11,11 +11,11 @@ export default function LiveStreamTicker({
   setRiskFilter
 }) {
   return (
-    <div className="telemetry-card" style={{ display: 'flex', flexDirection: 'column', height: '100%', maxHeight: '720px' }}>
+    <div className="telemetry-card ops-stream-card">
       
       {/* Ticker Control Bar */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <Zap size={18} color="var(--color-cyan)" />
           <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
             Live Transaction Stream
@@ -26,7 +26,7 @@ export default function LiveStreamTicker({
         </div>
 
         {/* Action Controls & Filters */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           
           {/* Risk Filter Pills */}
           <div style={{ display: 'flex', background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '2px' }}>
@@ -82,28 +82,22 @@ export default function LiveStreamTicker({
               <div
                 key={tx.tx_id}
                 onClick={() => setSelectedTx(tx)}
+                className="ops-tx-row"
                 style={{
                   background: isSelected ? '#f0f9ff' : '#ffffff',
-                  border: `1px solid ${isSelected ? '#0284c7' : isCritical ? '#fecaca' : isHigh ? '#fef08a' : '#e2e8f0'}`,
-                  borderRadius: '8px',
-                  padding: '12px 14px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  transition: 'all 0.15s ease'
+                  border: `1px solid ${isSelected ? '#0284c7' : isCritical ? '#fecaca' : isHigh ? '#fef08a' : '#e2e8f0'}`
                 }}
               >
                 {/* Left side */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', minWidth: 0, flex: 1 }}>
                   {isCritical ? (
-                    <AlertTriangle size={18} color="var(--color-critical)" />
+                    <AlertTriangle size={18} color="var(--color-critical)" style={{ flexShrink: 0, marginTop: '2px' }} />
                   ) : (
-                    <ShieldCheck size={18} color="var(--color-low)" />
+                    <ShieldCheck size={18} color="var(--color-low)" style={{ flexShrink: 0, marginTop: '2px' }} />
                   )}
 
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                       <span className="mono" style={{ fontSize: '0.88rem', fontWeight: 800, color: '#0f172a' }}>
                         {tx.tx_id}
                       </span>
@@ -117,14 +111,14 @@ export default function LiveStreamTicker({
                         <span className="badge-risk badge-CRITICAL" style={{ fontSize: '0.65rem' }}>REAL FRAUD GROUND TRUTH</span>
                       )}
                     </div>
-                    <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                       Timestamp: {tx.time.toFixed(1)}s | Anomaly Score: {tx.anomaly_score.toFixed(4)}
                     </div>
                   </div>
                 </div>
 
                 {/* Right side */}
-                <div style={{ textAlign: 'right' }}>
+                <div className="ops-tx-right" style={{ textAlign: 'right', flexShrink: 0 }}>
                   <div className="mono" style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a' }}>
                     ${tx.amount.toFixed(2)}
                   </div>

@@ -7,7 +7,7 @@ export default function ShapWaterfallChart({ shapFactors, baseValue, fraudProbab
   return (
     <div style={{ marginTop: '16px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px' }}>
       
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: '#0f172a' }}>
             SHAP Explainable AI (XAI) Risk Factors
@@ -28,11 +28,11 @@ export default function ShapWaterfallChart({ shapFactors, baseValue, fraudProbab
 
           return (
             <div key={index} className="shap-item" style={{ background: '#ffffff', border: '1px solid #e2e8f0' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '130px' }}>
+              <div className="shap-factor-meta">
                 {isPositive ? (
-                  <ArrowUpRight size={16} color="var(--color-critical)" />
+                  <ArrowUpRight size={16} color="var(--color-critical)" style={{ flexShrink: 0 }} />
                 ) : (
-                  <ArrowDownRight size={16} color="var(--color-low)" />
+                  <ArrowDownRight size={16} color="var(--color-low)" style={{ flexShrink: 0 }} />
                 )}
                 <div>
                   <div className="mono" style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0f172a' }}>
@@ -45,7 +45,7 @@ export default function ShapWaterfallChart({ shapFactors, baseValue, fraudProbab
               </div>
 
               {/* Bar visualization */}
-              <div style={{ flex: 1, margin: '0 12px', background: '#e2e8f0', height: '8px', borderRadius: '4px', overflow: 'hidden' }}>
+              <div className="shap-bar-track">
                 <div style={{
                   width: `${barPercent}%`,
                   height: '100%',
@@ -55,13 +55,10 @@ export default function ShapWaterfallChart({ shapFactors, baseValue, fraudProbab
                 }} />
               </div>
 
-              <div className="mono" style={{
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                color: isPositive ? 'var(--color-critical)' : 'var(--color-low)',
-                minWidth: '60px',
-                textAlign: 'right'
-              }}>
+              <div
+                className="mono shap-value-text"
+                style={{ color: isPositive ? 'var(--color-critical)' : 'var(--color-low)' }}
+              >
                 {isPositive ? `+${factor.shap_value.toFixed(3)}` : factor.shap_value.toFixed(3)}
               </div>
             </div>

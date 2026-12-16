@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { UploadCloud, FileText, Download, CheckCircle, AlertTriangle, ShieldCheck, Search, FileSpreadsheet, Eye } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { UploadCloud, Download, CheckCircle, Search, FileSpreadsheet, Eye } from 'lucide-react';
 import { uploadBatchFile, getTemplateUrl } from '../api/client';
 import ShapWaterfallChart from './ShapWaterfallChart';
 
@@ -10,6 +10,7 @@ export default function BatchAuditPortal() {
   const [auditResult, setAuditResult] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTx, setSelectedTx] = useState(null);
+  const inspectorRef = useRef(null);
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -137,7 +138,7 @@ export default function BatchAuditPortal() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           
           {/* Summary Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px' }}>
+          <div className="audit-summary-grid grid-min-zero">
             
             <div className="telemetry-card">
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Audited</span>
@@ -184,14 +185,14 @@ export default function BatchAuditPortal() {
           {/* Company Ground Truth Evaluation Panel */}
           {auditResult.audit_metrics && (
             <div className="telemetry-card" style={{ background: '#f0f9ff', border: '1px solid #bae6fd' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <CheckCircle color="var(--color-low)" size={20} /> Company Ground Truth Validation Benchmark
+                  <CheckCircle color="var(--color-low)" size={20} style={{ flexShrink: 0 }} /> Company Ground Truth Validation Benchmark
                 </h3>
                 <span className="badge-risk badge-LOW">Verified Match</span>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px', marginBottom: '16px' }}>
+              <div className="audit-4col-grid grid-min-zero" style={{ marginBottom: '16px' }}>
                 
                 <div style={{ background: '#ffffff', padding: '12px', borderRadius: '6px', textAlign: 'center', border: '1px solid #e2e8f0' }}>
                   <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>PoC Accuracy</span>
@@ -224,7 +225,7 @@ export default function BatchAuditPortal() {
               </div>
 
               {/* Confusion Matrix Breakdown */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', fontSize: '0.8rem' }}>
+              <div className="audit-cm-grid grid-min-zero">
                 <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', padding: '10px', borderRadius: '6px' }}>
                   <span style={{ color: '#047857' }}>True Negatives: </span>
                   <span className="mono" style={{ fontWeight: 700, color: '#0f172a' }}>{auditResult.audit_metrics.confusion_matrix[0][0]}</span>
@@ -246,26 +247,27 @@ export default function BatchAuditPortal() {
           )}
 
           {/* Itemized Scored Results Table & Inspector */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '20px' }}>
+          <div className="audit-split-grid grid-min-zero">
             
             {/* Table */}
-            <div className="telemetry-card" style={{ display: 'flex', flexDirection: 'column', height: '550px' }}>
+            <div className="telemetry-card audit-table-card">
               
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Search size={16} color="var(--text-muted)" />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 200px', minWidth: 0 }}>
+                  <Search size={16} color="var(--text-muted)" style={{ flexShrink: 0 }} />
                   <input
                     type="text"
                     placeholder="Search by ID or Risk Level..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     style={{
+                      width: '100%',
                       background: '#f8fafc',
                       border: '1px solid #cbd5e1',
                       color: '#0f172a',
-                      padding: '5px 10px',
+                      padding: '6px 10px',
                       borderRadius: '6px',
-                      fontSize: '0.8rem'
+                      fontSize: '0.85rem'
                     }}
                   />
                 </div>
@@ -275,10 +277,10 @@ export default function BatchAuditPortal() {
                 </button>
               </div>
 
-              <div style={{ flex: 1, overflowY: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', textAlign: 'left' }}>
+              <div className="table-scroll" style={{ flex: 1, overflowY: 'auto' }}>
+                <table style={{ width: '100%', minWidth: '580px', borderCollapse: 'collapse', fontSize: '0.82rem', textAlign: 'left' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1px solid #e2e8f0', color: 'var(--text-muted)' }}>
+                    <tr style={{ borderBottom: '1px solid #e2e8f0', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                       <th style={{ padding: '8px' }}>ID</th>
                       <th style={{ padding: '8px' }}>Amount</th>
                       <th style={{ padding: '8px' }}>Risk Score</th>
@@ -291,10 +293,16 @@ export default function BatchAuditPortal() {
                     {filteredTransactions.map((tx) => (
                       <tr
                         key={tx.tx_id}
-                        onClick={() => setSelectedTx(tx)}
+                        onClick={() => {
+                          setSelectedTx(tx);
+                          if (window.innerWidth <= 1024) {
+                            inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                          }
+                        }}
                         style={{
                           borderBottom: '1px solid #e2e8f0',
                           cursor: 'pointer',
+                          whiteSpace: 'nowrap',
                           background: selectedTx?.tx_id === tx.tx_id ? '#f0f9ff' : 'transparent'
                         }}
                       >
@@ -325,19 +333,19 @@ export default function BatchAuditPortal() {
             </div>
 
             {/* Selected Transaction Inspector & SHAP Breakdown */}
-            <div className="telemetry-card" style={{ height: '550px', overflowY: 'auto' }}>
+            <div ref={inspectorRef} className="telemetry-card audit-inspector-card">
               {!selectedTx ? (
                 <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                   Click any transaction in the audit table to view SHAP risk factors.
                 </div>
               ) : (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
-                    <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                       <span className="mono" style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a' }}>
                         {selectedTx.tx_id}
                       </span>
-                      <span className={`badge-risk badge-${selectedTx.risk_level}`} style={{ marginLeft: '8px' }}>
+                      <span className={`badge-risk badge-${selectedTx.risk_level}`}>
                         {selectedTx.risk_level}
                       </span>
                     </div>
@@ -346,7 +354,7 @@ export default function BatchAuditPortal() {
                     </div>
                   </div>
 
-                  <div style={{ margin: '14px 0', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '10px', borderRadius: '6px', fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ margin: '14px 0', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '10px', borderRadius: '6px', fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                     <span>Fraud Probability: <strong style={{ color: 'var(--color-critical)' }}>{(selectedTx.fraud_probability * 100).toFixed(1)}%</strong></span>
                     <span>Anomaly Score: <strong>{selectedTx.anomaly_score.toFixed(4)}</strong></span>
                   </div>

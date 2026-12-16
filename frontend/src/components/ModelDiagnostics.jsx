@@ -10,7 +10,7 @@ import {
   BarChart,
   Bar
 } from 'recharts';
-import { BarChart2, ShieldCheck, CheckCircle2, AlertTriangle, Cpu, Layers } from 'lucide-react';
+import { BarChart2, CheckCircle2 } from 'lucide-react';
 
 export default function ModelDiagnostics({ metrics }) {
   if (!metrics) {
@@ -43,7 +43,7 @@ export default function ModelDiagnostics({ metrics }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '40px' }}>
       
       {/* Metrics Summary Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
+      <div className="diag-kpi-grid grid-min-zero">
         
         <div className="telemetry-card" style={{ background: '#ffffff', border: '1px solid #e2e8f0' }}>
           <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>Precision-Recall AUC</span>
@@ -80,15 +80,15 @@ export default function ModelDiagnostics({ metrics }) {
       </div>
 
       {/* Confusion Matrix & Feature Importance Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.9fr', gap: '20px' }}>
+      <div className="diag-cm-feat-grid grid-min-zero">
         
         {/* Confusion Matrix */}
         <div className="telemetry-card" style={{ background: '#ffffff', border: '1px solid #e2e8f0' }}>
           <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CheckCircle2 size={20} color="#059669" /> Model Confusion Matrix (20% Test Split)
+            <CheckCircle2 size={20} color="#059669" style={{ flexShrink: 0 }} /> Model Confusion Matrix (20% Test Split)
           </h3>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="diag-cm-inner-grid grid-min-zero">
             
             <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '16px', borderRadius: '8px', textAlign: 'center' }}>
               <span style={{ fontSize: '0.75rem', color: '#166534', fontWeight: 700 }}>True Negatives (TN)</span>
@@ -130,12 +130,12 @@ export default function ModelDiagnostics({ metrics }) {
           <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <BarChart2 size={20} color="#0284c7" /> XGBoost Global Feature Importance Weights (Top 10)
           </h3>
-          <div style={{ width: '100%', height: '240px' }}>
+          <div style={{ width: '100%', height: '240px', minWidth: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={featData} layout="vertical" margin={{ left: 20, right: 30, top: 0, bottom: 0 }}>
+              <BarChart data={featData} layout="vertical" margin={{ left: 4, right: 18, top: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis type="number" stroke="#475569" fontSize={11} />
-                <YAxis dataKey="feature" type="category" stroke="#0f172a" fontSize={11} width={80} fontWeight={600} />
+                <YAxis dataKey="feature" type="category" stroke="#0f172a" fontSize={11} width={64} fontWeight={600} />
                 <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #cbd5e1', color: '#0f172a', borderRadius: '6px', fontSize: '0.85rem' }} />
                 <Bar dataKey="importance" fill="#0284c7" radius={[0, 4, 4, 0]} />
               </BarChart>
@@ -146,11 +146,11 @@ export default function ModelDiagnostics({ metrics }) {
       </div>
 
       {/* Performance Evaluation Curves (PR Curve & ROC Curve) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+      <div className="diag-curves-grid grid-min-zero">
         
         {/* Precision Recall Curve */}
-        <div className="telemetry-card" style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: '24px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div className="telemetry-card" style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
               Precision-Recall Curve
             </h3>
@@ -158,12 +158,26 @@ export default function ModelDiagnostics({ metrics }) {
               PR-AUC: {(metrics.pr_auc * 100).toFixed(2)}%
             </span>
           </div>
-          <div style={{ width: '100%', height: '280px' }}>
+          <div style={{ width: '100%', height: '260px', minWidth: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={metrics.pr_curve || []} margin={{ left: 20, right: 20, top: 10, bottom: 25 }}>
+              <LineChart data={metrics.pr_curve || []} margin={{ left: 16, right: 16, top: 14, bottom: 28 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="recall" stroke="#475569" fontSize={11} label={{ value: 'Recall (Catch Rate)', position: 'insideBottom', offset: -15, fill: '#0f172a', fontWeight: 600 }} />
-                <YAxis stroke="#475569" fontSize={11} label={{ value: 'Precision (Accuracy)', angle: -90, position: 'insideLeft', offset: 10, fill: '#0f172a', fontWeight: 600 }} />
+                <XAxis
+                  dataKey="recall"
+                  type="number"
+                  domain={[0, 1]}
+                  tickCount={6}
+                  stroke="#475569"
+                  fontSize={11}
+                  label={{ value: 'Recall (Catch Rate)', position: 'insideBottom', offset: -16, fill: '#0f172a', fontWeight: 600, fontSize: 12 }}
+                />
+                <YAxis
+                  domain={[0, 1]}
+                  stroke="#475569"
+                  fontSize={11}
+                  width={54}
+                  label={{ value: 'Precision', angle: -90, position: 'insideLeft', dx: -8, style: { textAnchor: 'middle', fill: '#0f172a', fontWeight: 600, fontSize: 12 } }}
+                />
                 <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #cbd5e1', color: '#0f172a', borderRadius: '6px' }} />
                 <Line type="monotone" dataKey="precision" stroke="#059669" strokeWidth={3} dot={false} />
               </LineChart>
@@ -172,8 +186,8 @@ export default function ModelDiagnostics({ metrics }) {
         </div>
 
         {/* ROC Curve */}
-        <div className="telemetry-card" style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: '24px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div className="telemetry-card" style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
               Receiver Operating Characteristic (ROC)
             </h3>
@@ -181,12 +195,26 @@ export default function ModelDiagnostics({ metrics }) {
               ROC-AUC: {(metrics.roc_auc * 100).toFixed(2)}%
             </span>
           </div>
-          <div style={{ width: '100%', height: '280px' }}>
+          <div style={{ width: '100%', height: '260px', minWidth: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={metrics.roc_curve || []} margin={{ left: 20, right: 20, top: 10, bottom: 25 }}>
+              <LineChart data={metrics.roc_curve || []} margin={{ left: 16, right: 16, top: 14, bottom: 28 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="fpr" stroke="#475569" fontSize={11} label={{ value: 'False Positive Rate', position: 'insideBottom', offset: -15, fill: '#0f172a', fontWeight: 600 }} />
-                <YAxis stroke="#475569" fontSize={11} label={{ value: 'True Positive Rate (Recall)', angle: -90, position: 'insideLeft', offset: 10, fill: '#0f172a', fontWeight: 600 }} />
+                <XAxis
+                  dataKey="fpr"
+                  type="number"
+                  domain={[0, 1]}
+                  tickCount={6}
+                  stroke="#475569"
+                  fontSize={11}
+                  label={{ value: 'False Positive Rate', position: 'insideBottom', offset: -16, fill: '#0f172a', fontWeight: 600, fontSize: 12 }}
+                />
+                <YAxis
+                  domain={[0, 1]}
+                  stroke="#475569"
+                  fontSize={11}
+                  width={54}
+                  label={{ value: 'True Positive Rate', angle: -90, position: 'insideLeft', dx: -8, style: { textAnchor: 'middle', fill: '#0f172a', fontWeight: 600, fontSize: 12 } }}
+                />
                 <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #cbd5e1', color: '#0f172a', borderRadius: '6px' }} />
                 <Line type="monotone" dataKey="tpr" stroke="#0284c7" strokeWidth={3} dot={false} />
               </LineChart>

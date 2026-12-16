@@ -85,11 +85,11 @@ export default function TransactionSimulator() {
   };
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: '20px' }}>
+    <div className="sim-split-grid grid-min-zero">
       
       {/* Form Controls */}
       <div className="telemetry-card">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
           <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Sliders size={18} color="var(--color-cyan)" /> Transaction Risk Sandbox
           </h3>
@@ -100,7 +100,7 @@ export default function TransactionSimulator() {
 
         {/* Presets & Reset Row */}
         <div style={{ marginBottom: '18px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
             <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>
               Quick Scenario Presets:
             </label>
@@ -219,7 +219,7 @@ export default function TransactionSimulator() {
             </span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.2fr', gap: '10px', marginTop: '4px' }}>
+          <div className="sim-btn-row">
             <button
               onClick={handleSimulateClick}
               disabled={loading}
@@ -267,7 +267,7 @@ export default function TransactionSimulator() {
 
       {/* Output Results */}
       <div className="telemetry-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
           <div>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a' }}>
               Live Model Scoring Results
@@ -308,6 +308,8 @@ export default function TransactionSimulator() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px',
               marginBottom: '16px'
             }}>
               <div>
@@ -327,7 +329,7 @@ export default function TransactionSimulator() {
             </div>
 
             {/* Anomaly Indicator */}
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '10px 14px', display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '16px' }}>
+            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '10px 14px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', fontSize: '0.82rem', marginBottom: '16px' }}>
               <span style={{ color: 'var(--text-muted)' }}>Unsupervised Anomaly Detector:</span>
               <span className="mono" style={{ fontWeight: 700, color: result.is_anomaly ? 'var(--color-high)' : 'var(--color-low)' }}>
                 {result.is_anomaly ? 'OUT-OF-DISTRIBUTION ANOMALY' : 'NORMAL IN-DISTRIBUTION'}

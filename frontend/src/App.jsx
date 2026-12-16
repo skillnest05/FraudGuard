@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import HeaderTelemetry from './components/HeaderTelemetry';
 import LiveStreamTicker from './components/LiveStreamTicker';
 import TransactionInspector from './components/TransactionInspector';
@@ -15,6 +15,7 @@ export default function App() {
   const [isStreaming, setIsStreaming] = useState(true);
   const [riskFilter, setRiskFilter] = useState('ALL');
   const [metrics, setMetrics] = useState(null);
+  const inspectorRef = useRef(null);
 
   useEffect(() => {
     fetchTransactions(1, 30)
@@ -65,6 +66,13 @@ export default function App() {
     }
   };
 
+  const handleSelectTransaction = (tx) => {
+    setSelectedTx(tx);
+    if (window.innerWidth <= 1024) {
+      inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
   if (activeTab === 'landing') {
     return (
       <LandingPage
@@ -75,7 +83,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--bg-dark)' }}>
+    <div className="app-shell">
       
       {/* Top Header Telemetry */}
       <HeaderTelemetry
@@ -86,24 +94,26 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, padding: '24px', maxWidth: '1600px', margin: '0 auto', width: '100%' }}>
+      <main className="app-main">
         
         {activeTab === 'operations' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '24px', height: 'calc(100vh - 120px)' }}>
+          <div className="ops-split-grid grid-min-zero">
             <LiveStreamTicker
               transactions={transactions}
               selectedTx={selectedTx}
-              setSelectedTx={setSelectedTx}
+              setSelectedTx={handleSelectTransaction}
               isStreaming={isStreaming}
               setIsStreaming={setIsStreaming}
               riskFilter={riskFilter}
               setRiskFilter={setRiskFilter}
             />
 
-            <TransactionInspector
-              selectedTx={selectedTx}
-              onActionCompleted={handleActionCompleted}
-            />
+            <div ref={inspectorRef} style={{ minHeight: 0, height: '100%' }}>
+              <TransactionInspector
+                selectedTx={selectedTx}
+                onActionCompleted={handleActionCompleted}
+              />
+            </div>
           </div>
         )}
 

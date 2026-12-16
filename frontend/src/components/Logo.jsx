@@ -2,14 +2,14 @@ import React from 'react';
 
 export default function Logo({ size = 32, showText = true, className = "" }) {
   return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }} className={className}>
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexShrink: 0 }} className={className}>
       <svg
         width={size}
         height={size}
         viewBox="0 0 48 48"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        style={{ filter: 'drop-shadow(0 2px 6px rgba(2, 132, 199, 0.2))' }}
+        style={{ filter: 'drop-shadow(0 2px 6px rgba(2, 132, 199, 0.2))', flexShrink: 0 }}
       >
         {/* Outer Shield Geometry */}
         <path

@@ -9,8 +9,8 @@ export default function TransactionInspector({ selectedTx, onActionCompleted }) 
 
   if (!selectedTx) {
     return (
-      <div className="telemetry-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: '620px', color: 'var(--text-muted)' }}>
-        <div style={{ textAlign: 'center' }}>
+      <div className="telemetry-card ops-inspector-empty">
+        <div style={{ textAlign: 'center', padding: '16px' }}>
           <ShieldAlert size={48} color="#cbd5e1" style={{ marginBottom: '12px' }} />
           <p>Select any transaction from the stream to inspect risk vector & SHAP factors.</p>
         </div>
@@ -36,12 +36,12 @@ export default function TransactionInspector({ selectedTx, onActionCompleted }) 
   const isHigh = selectedTx.risk_level === 'HIGH';
 
   return (
-    <div className="telemetry-card" style={{ display: 'flex', flexDirection: 'column', height: '100%', maxHeight: '720px', overflowY: 'auto' }}>
+    <div className="telemetry-card ops-inspector-card">
       
       {/* Header Info */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', flexShrink: 0 }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <h2 className="mono" style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a' }}>
               {selectedTx.tx_id}
             </h2>
@@ -64,7 +64,7 @@ export default function TransactionInspector({ selectedTx, onActionCompleted }) 
       </div>
 
       {/* Risk Meters & Metrics */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginTop: '14px', flexShrink: 0 }}>
+      <div className="inspector-metrics-grid grid-min-zero">
         
         {/* Fraud Probability */}
         <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px' }}>
@@ -113,7 +113,7 @@ export default function TransactionInspector({ selectedTx, onActionCompleted }) 
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="inspector-actions-grid">
           <button
             onClick={() => handleAction('BLOCK_CARD')}
             disabled={actionLoading}

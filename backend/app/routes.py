@@ -39,25 +39,18 @@ def get_sample_transactions(
     """Paginated list of pre-scored real credit card transactions."""
     try:
         predictor = get_predictor()
-        raw_samples = predictor.sample_transactions
-        
         scored_samples = []
-        for sample in raw_samples:
-            scored = predictor.score_transaction(sample)
-            tx_id = scored["tx_id"]
-            if tx_id in ANALYST_ACTIONS:
-                scored["analyst_action"] = ANALYST_ACTIONS[tx_id]
-            else:
-                scored["analyst_action"] = None
-                
-            if risk_filter and scored["risk_level"].upper() != risk_filter.upper():
+        for sample in predictor.scored_sample_transactions:
+            if risk_filter and sample["risk_level"].upper() != risk_filter.upper():
                 continue
+            scored = dict(sample)
+            scored["analyst_action"] = ANALYST_ACTIONS.get(scored["tx_id"])
             scored_samples.append(scored)
-            
+
         total = len(scored_samples)
         start_idx = (page - 1) * limit
         end_idx = start_idx + limit
-        
+
         return {
             "page": page,
             "limit": limit,
@@ -119,24 +112,22 @@ async def upload_batch_file(file: UploadFile = File(...)):
                 break
                 
         predictor = get_predictor()
-        scored_results = []
-        
+        rows = []
         y_true = []
-        y_pred = []
-        
+
         for idx, row in df.iterrows():
             row_dict = row.to_dict()
             if 'tx_id' not in row_dict:
                 row_dict['tx_id'] = f"BATCH-{int(idx)+1:04d}"
-                
-            scored = predictor.score_transaction(row_dict)
-            scored_results.append(scored)
-            
+            rows.append(row_dict)
             if label_col:
-                actual_label = int(row_dict[label_col])
-                pred_label = 1 if scored['risk_level'] in ['CRITICAL', 'HIGH'] else 0
-                y_true.append(actual_label)
-                y_pred.append(pred_label)
+                y_true.append(int(row_dict[label_col]))
+
+        scored_results = predictor.score_batch(rows)
+        y_pred = [
+            1 if scored['risk_level'] in ['CRITICAL', 'HIGH'] else 0
+            for scored in scored_results
+        ] if label_col else []
                 
         # Batch Audit Metrics calculation
         total_count = len(scored_results)

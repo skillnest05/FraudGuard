@@ -21,6 +21,7 @@ DEFAULT_ORIGINS = [
     "http://127.0.0.1:5173",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
+    "https://fraudguard-wheat.vercel.app",
 ]
 
 
@@ -39,22 +40,24 @@ def _load_allowed_origins():
     return origins
 
 
-ALLOWED_ORIGINS = _load_allowed_origins()
-CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX", "").strip() or None
+def _load_origin_regex():
+    raw_regex = os.getenv("CORS_ORIGIN_REGEX")
+    if raw_regex is None:
+        return r"https://.*\.vercel\.app"
+    cleaned = raw_regex.strip()
+    if not cleaned or cleaned.lower() in {"none", "off", "false"}:
+        return None
+    return cleaned
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=CORS_ORIGIN_REGEX,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
-)
+
+ALLOWED_ORIGINS = _load_allowed_origins()
+CORS_ORIGIN_REGEX = _load_origin_regex()
 
 # 2. Rate Limiting & Anti-DDoS Storage (In-Memory IP Tracker)
 IP_REQUEST_LOGS = defaultdict(list)
 RATE_LIMIT_WINDOW_SECONDS = 60
 MAX_REQUESTS_PER_WINDOW = 120
+
 
 def _get_client_ip(request: Request) -> str:
     forwarded_for = request.headers.get("x-forwarded-for")
@@ -65,28 +68,26 @@ def _get_client_ip(request: Request) -> str:
 
 @app.middleware("http")
 async def security_and_rate_limit_middleware(request: Request, call_next):
-    client_ip = _get_client_ip(request)
-    now = time.time()
+    if request.method != "OPTIONS":
+        client_ip = _get_client_ip(request)
+        now = time.time()
 
-    # Clean old timestamp entries outside the rate limit window
-    IP_REQUEST_LOGS[client_ip] = [
-        t for t in IP_REQUEST_LOGS[client_ip] if now - t < RATE_LIMIT_WINDOW_SECONDS
-    ]
+        IP_REQUEST_LOGS[client_ip] = [
+            t for t in IP_REQUEST_LOGS[client_ip] if now - t < RATE_LIMIT_WINDOW_SECONDS
+        ]
 
-    # Enforce Rate Limit (Max 120 requests per minute per IP)
-    if len(IP_REQUEST_LOGS[client_ip]) >= MAX_REQUESTS_PER_WINDOW:
-        return Response(
-            content='{"detail": "Rate limit exceeded. Too many requests. Please wait before retrying."}',
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            media_type="application/json"
-        )
+        if len(IP_REQUEST_LOGS[client_ip]) >= MAX_REQUESTS_PER_WINDOW:
+            return Response(
+                content='{"detail": "Rate limit exceeded. Too many requests. Please wait before retrying."}',
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                media_type="application/json",
+            )
 
-    IP_REQUEST_LOGS[client_ip].append(now)
+        IP_REQUEST_LOGS[client_ip].append(now)
 
-    # Process Request
     response: Response = await call_next(request)
 
-    # 3. Security Headers Injection (HSTS, Anti-Clickjacking, XSS Protection, CSP)
+    # 3. Security Headers Injection
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
@@ -97,6 +98,17 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
     response.headers["X-Powered-By"] = "SKILLNEST (https://skillnest-beige.vercel.app)"
 
     return response
+
+
+# Register CORS last so it wraps all responses including errors and preflights
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def root_status():

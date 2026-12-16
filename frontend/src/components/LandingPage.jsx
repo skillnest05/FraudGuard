@@ -128,7 +128,7 @@ export default function LandingPage({ onLaunchConsole, onLaunchAudit }) {
   };
 
   return (
-    <div style={{ minHeight: '100dvh', background: '#f8fafc', color: 'var(--text-primary)', overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100dvh', background: '#f8fafc', color: 'var(--text-primary)', overflowX: 'clip' }}>
       
       {/* Top Navbar */}
       <nav className="landing-nav">

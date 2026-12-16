@@ -1,5 +1,5 @@
 # Multi-stage lightweight Python Dockerfile for FraudGuard FastAPI Risk Engine
-FROM python:3.10-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -16,11 +16,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy source code
+# Copy source code and train ML artifacts
 COPY . .
+RUN python -m backend.ml.train --cleanup
 
 # Expose port
 EXPOSE 8000
 
 # Command to run uvicorn server
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

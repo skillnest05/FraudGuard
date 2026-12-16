@@ -1,10 +1,20 @@
 import os
 import json
+import threading
 import joblib
 import pandas as pd
 import numpy as np
 
 ARTIFACTS_DIR = os.path.join(os.path.dirname(__file__), "artifacts")
+REQUIRED_ARTIFACTS = (
+    "xgb_model.joblib",
+    "iso_forest.joblib",
+    "scaler.joblib",
+    "shap_explainer.joblib",
+    "feature_cols.joblib",
+    "metrics.json",
+    "sample_transactions.json",
+)
 
 class RiskPredictor:
     def __init__(self):
@@ -18,11 +28,16 @@ class RiskPredictor:
         self._load_artifacts()
 
     def _load_artifacts(self):
-        xgb_path = os.path.join(ARTIFACTS_DIR, "xgb_model.joblib")
-        if not os.path.exists(xgb_path):
-            raise FileNotFoundError("Model artifacts not found. Run backend/ml/train.py first!")
+        missing = [
+            name for name in REQUIRED_ARTIFACTS
+            if not os.path.exists(os.path.join(ARTIFACTS_DIR, name))
+        ]
+        if missing:
+            print(f"[*] Missing model artifacts ({', '.join(missing)}). Running training pipeline...")
+            from backend.ml.train import train_and_save_models
+            train_and_save_models(cleanup=True)
 
-        self.xgb_model = joblib.load(xgb_path)
+        self.xgb_model = joblib.load(os.path.join(ARTIFACTS_DIR, "xgb_model.joblib"))
         self.iso_forest = joblib.load(os.path.join(ARTIFACTS_DIR, "iso_forest.joblib"))
         self.scaler = joblib.load(os.path.join(ARTIFACTS_DIR, "scaler.joblib"))
         self.explainer = joblib.load(os.path.join(ARTIFACTS_DIR, "shap_explainer.joblib"))
@@ -113,9 +128,12 @@ class RiskPredictor:
 
 # Global Singleton Predictor Instance
 _predictor_instance = None
+_predictor_lock = threading.Lock()
 
 def get_predictor():
     global _predictor_instance
     if _predictor_instance is None:
-        _predictor_instance = RiskPredictor()
+        with _predictor_lock:
+            if _predictor_instance is None:
+                _predictor_instance = RiskPredictor()
     return _predictor_instance

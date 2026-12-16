@@ -1,6 +1,7 @@
+import os
 import time
 from collections import defaultdict
-from fastapi import FastAPI, Request, Response, HTTPException, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.routes import router
 
@@ -13,16 +14,38 @@ app = FastAPI(
 )
 
 # 1. Secure CORS Configuration
-ALLOWED_ORIGINS = [
+DEFAULT_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
     "http://localhost:8000",
-    "http://127.0.0.1:8000"
+    "http://127.0.0.1:8000",
 ]
+
+
+def _load_allowed_origins():
+    origins = list(DEFAULT_ORIGINS)
+    raw = ",".join(
+        filter(
+            None,
+            [os.getenv("CORS_ORIGINS", ""), os.getenv("FRONTEND_URL", "")],
+        )
+    )
+    for item in raw.split(","):
+        origin = item.strip().rstrip("/")
+        if origin and origin not in origins:
+            origins.append(origin)
+    return origins
+
+
+ALLOWED_ORIGINS = _load_allowed_origins()
+CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX", "").strip() or None
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
@@ -33,9 +56,16 @@ IP_REQUEST_LOGS = defaultdict(list)
 RATE_LIMIT_WINDOW_SECONDS = 60
 MAX_REQUESTS_PER_WINDOW = 120
 
+def _get_client_ip(request: Request) -> str:
+    forwarded_for = request.headers.get("x-forwarded-for")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
+    return request.client.host if request.client else "127.0.0.1"
+
+
 @app.middleware("http")
 async def security_and_rate_limit_middleware(request: Request, call_next):
-    client_ip = request.client.host if request.client else "127.0.0.1"
+    client_ip = _get_client_ip(request)
     now = time.time()
 
     # Clean old timestamp entries outside the rate limit window
@@ -68,8 +98,14 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
 
     return response
 
+@app.get("/")
+def root_status():
+    return {"status": "ok", "service": "FraudGuard Risk Engine", "docs": "/docs"}
+
+
 app.include_router(router)
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("backend.app.main:app", host="0.0.0.0", port=8000, reload=True)
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("backend.app.main:app", host="0.0.0.0", port=port)

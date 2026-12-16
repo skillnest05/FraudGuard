@@ -26,16 +26,18 @@
 
 ## 📦 Deployment Instructions
 
-### 1. Frontend Deployment (Vercel / Netlify)
+### 1. Frontend Deployment (Vercel)
 - **Framework Preset:** Vite
-- **Build Command:** `cd frontend && npm install && npm run build`
+- **Install Command:** `cd frontend && npm install`
+- **Build Command:** `cd frontend && npm run build`
 - **Output Directory:** `frontend/dist`
 - **Environment Variables:** `VITE_API_BASE_URL=https://your-backend-api.onrender.com/api`
 
-### 2. Backend Microservice Deployment (Render / Railway / Docker / Cloud Run)
-- **Environment:** Python 3.10
-- **Build Command:** `pip install -r backend/requirements.txt`
-- **Start Command:** `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`
+### 2. Backend Microservice Deployment (Render / Docker / Cloud Run)
+- **Environment:** Python 3.11 (`3.11.11`)
+- **Build Command:** `pip install -r backend/requirements.txt && python -m backend.ml.train --cleanup`
+- **Start Command:** `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`
+- **Environment Variables:** `CORS_ORIGINS=https://your-frontend.vercel.app` (and optionally `CORS_ORIGIN_REGEX=https://.*\.vercel\.app`)
 - **Docker Build:** `docker build -t fraudguard-api .`
 
 ---

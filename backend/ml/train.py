@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import joblib
 import pandas as pd
@@ -22,7 +23,7 @@ from backend.data.fetch_data import fetch_creditcard_dataset
 ARTIFACTS_DIR = os.path.join(os.path.dirname(__file__), "artifacts")
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 
-def train_and_save_models():
+def train_and_save_models(cleanup: bool = False):
     # 1. Fetch / Load Real Dataset
     csv_path = fetch_creditcard_dataset()
     df = pd.read_csv(csv_path)
@@ -149,5 +150,10 @@ def train_and_save_models():
     
     print(f"[+] All artifacts successfully saved to: {ARTIFACTS_DIR}")
 
+    if cleanup and os.path.exists(csv_path):
+        os.remove(csv_path)
+        print(f"[*] Cleaned up temporary dataset file: {csv_path}")
+
 if __name__ == "__main__":
-    train_and_save_models()
+    cleanup_flag = "--cleanup" in sys.argv or os.getenv("CLEANUP_DATASET") == "1"
+    train_and_save_models(cleanup=cleanup_flag)

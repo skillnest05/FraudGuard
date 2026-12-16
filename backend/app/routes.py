@@ -4,7 +4,7 @@ import asyncio
 import random
 import pandas as pd
 import numpy as np
-from fastapi import APIRouter, HTTPException, Query, UploadFile, File
+from fastapi import APIRouter, HTTPException, Query, UploadFile, File, Request
 from fastapi.responses import StreamingResponse, Response
 from typing import List, Optional
 
@@ -202,7 +202,7 @@ def download_sample_template():
     )
 
 @router.get("/stream")
-async def stream_transactions():
+async def stream_transactions(request: Request):
     """Server-Sent Events (SSE) stream delivering real credit card transactions scored in real time."""
     async def event_generator():
         predictor = get_predictor()
@@ -210,6 +210,9 @@ async def stream_transactions():
         
         index = 0
         while True:
+            if await request.is_disconnected():
+                break
+
             raw_tx = samples[index % len(samples)].copy()
             raw_tx["tx_id"] = f"TX-LIVE-{random.randint(100000, 999999)}"
             raw_tx["Time"] = raw_tx.get("Time", 0) + (index * 2)
@@ -222,4 +225,12 @@ async def stream_transactions():
             index += 1
             await asyncio.sleep(2.5)
             
-    return StreamingResponse(event_generator(), media_type="text/event-stream")
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )

@@ -1,4 +1,7 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api";
+const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api")
+  .trim()
+  .replace(/\/+$/, "");
+const API_BASE_URL = rawBaseUrl.endsWith("/api") ? rawBaseUrl : `${rawBaseUrl}/api`;
 
 export async function fetchHealth() {
   const res = await fetch(`${API_BASE_URL}/health`);
